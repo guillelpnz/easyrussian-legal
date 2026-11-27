@@ -112,6 +112,66 @@
       letter-spacing: 0.5px;
     }
     .scene-ok { color: var(--green); }
+    .spec-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .spec-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--amber);
+    }
+    .spec-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #e0f2fe;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    .chip-amber {
+      background: rgba(245, 185, 99, 0.14);
+      color: #fef3c7;
+      border-color: rgba(245, 185, 99, 0.3);
+    }
+    .spec-attach {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .spec-attach strong { color: var(--text); }
+    details.prompt-preview {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    details.prompt-preview summary {
+      cursor: pointer;
+      user-select: none;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    details.prompt-preview p {
+      margin: 6px 0 0;
+      padding: 8px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.28);
+      line-height: 1.4;
+      color: #cbd5e1;
+      word-break: break-word;
+    }
     .upload-label {
       position: relative;
       overflow: hidden;
@@ -348,13 +408,27 @@
             </div>
           `;
 
-          for (const sc of ep.scenes || []) {
+          (ep.scenes || []).forEach((sc, idx) => {
+            const isScene2 = idx > 0;
             const box = document.createElement('div');
             box.className = 'scene';
             box.innerHTML = `
               <div class="scene-head">
-                <span>${escapeHtml(sc.id)}</span>
+                <span>${escapeHtml(sc.id)} · ${isScene2 ? 'Continuidad' : 'Arranque'}</span>
                 <span class="${sc.uploaded ? 'scene-ok' : ''}">${sc.uploaded ? '✓ Subido' : 'Pendiente'}</span>
+              </div>
+              <div class="spec-box">
+                <div class="spec-title">Config Paso 1 · Keyframe</div>
+                <div class="spec-chips">
+                  <span class="chip chip-amber">Imagen</span>
+                  <span class="chip">Nano Banana 2.1</span>
+                  <span class="chip">9:16</span>
+                  <span class="chip">x1</span>
+                  <span class="chip chip-amber">0 pts</span>
+                </div>
+                <div class="spec-attach">
+                  Adjuntar: <strong>Maple</strong> + <strong>Mishka</strong> + <strong>companion-family.png</strong>${isScene2 ? ' + <strong>keyframe de Escena 1</strong>' : ''}
+                </div>
               </div>
             `;
 
@@ -364,6 +438,25 @@
             bKey.textContent = '📋 1. Copiar Keyframe (0 pts) y abrir Flow';
             bKey.onclick = () => copyText(sc.keyframePrompt, true);
             box.appendChild(bKey);
+
+            const vidSpec = document.createElement('div');
+            vidSpec.className = 'spec-box';
+            vidSpec.innerHTML = `
+              <div class="spec-title">Config Paso 2 · Vídeo</div>
+              <div class="spec-chips">
+                <span class="chip chip-amber">Vídeo · Fotogramas</span>
+                <span class="chip">Omni 1.2 Flash</span>
+                <span class="chip">9:16</span>
+                <span class="chip">720p</span>
+                <span class="chip">8 s</span>
+                <span class="chip">x1</span>
+                <span class="chip chip-amber">24 pts</span>
+              </div>
+              <div class="spec-attach">
+                En <strong>Inicio</strong> pon el keyframe del Paso 1 · Al terminar: <strong>Descargar → 720p (Tamaño original)</strong>
+              </div>
+            `;
+            box.appendChild(vidSpec);
 
             const bVid = document.createElement('button');
             bVid.type = 'button';
@@ -385,8 +478,13 @@
             upLabel.append(span, input);
             box.appendChild(upLabel);
 
+            const prev = document.createElement('details');
+            prev.className = 'prompt-preview';
+            prev.innerHTML = `<summary>Ver prompts completos</summary><p><strong>Keyframe:</strong> ${escapeHtml(sc.keyframePrompt)}<br/><br/><strong>Vídeo:</strong> ${escapeHtml(sc.videoPrompt)}</p>`;
+            box.appendChild(prev);
+
             card.appendChild(box);
-          }
+          });
 
           if (ep.scenes && ep.scenes.every((s) => s.uploaded)) {
             const rebuild = document.createElement('button');
