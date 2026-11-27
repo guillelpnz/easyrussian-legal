@@ -414,11 +414,12 @@
             box.className = 'scene';
             box.innerHTML = `
               <div class="scene-head">
-                <span>${escapeHtml(sc.id)} · ${isScene2 ? 'Continuidad' : 'Arranque'}</span>
+                <span>${escapeHtml(sc.id)} · ${isScene2 ? 'Continuidad (mismo keyframe)' : 'Arranque'}</span>
                 <span class="${sc.uploaded ? 'scene-ok' : ''}">${sc.uploaded ? '✓ Subido' : 'Pendiente'}</span>
               </div>
+              ${isScene2 ? '' : `
               <div class="spec-box">
-                <div class="spec-title">Config Paso 1 · Keyframe</div>
+                <div class="spec-title">Config Paso 1 · Keyframe único del episodio</div>
                 <div class="spec-chips">
                   <span class="chip chip-amber">Imagen</span>
                   <span class="chip">Nano Banana 2.1</span>
@@ -427,22 +428,25 @@
                   <span class="chip chip-amber">0 pts</span>
                 </div>
                 <div class="spec-attach">
-                  Adjuntar: <strong>Maple</strong> + <strong>Mishka</strong> + <strong>companion-family.png</strong>${isScene2 ? ' + <strong>keyframe de Escena 1</strong>' : ''}
+                  Adjuntar: <strong>Maple</strong> + <strong>Mishka</strong> + <strong>companion-family.png</strong>
                 </div>
               </div>
+              `}
             `;
 
-            const bKey = document.createElement('button');
-            bKey.type = 'button';
-            bKey.className = 'btn btn-full';
-            bKey.textContent = '📋 1. Copiar Keyframe (0 pts) y abrir Flow';
-            bKey.onclick = () => copyText(sc.keyframePrompt, true);
-            box.appendChild(bKey);
+            if (!isScene2) {
+              const bKey = document.createElement('button');
+              bKey.type = 'button';
+              bKey.className = 'btn btn-full';
+              bKey.textContent = '📋 1. Copiar Keyframe (0 pts) y abrir Flow';
+              bKey.onclick = () => copyText(sc.keyframePrompt, true);
+              box.appendChild(bKey);
+            }
 
             const vidSpec = document.createElement('div');
             vidSpec.className = 'spec-box';
             vidSpec.innerHTML = `
-              <div class="spec-title">Config Paso 2 · Vídeo</div>
+              <div class="spec-title">${isScene2 ? 'Config Paso 1 · Vídeo (sin cambiar de modo)' : 'Config Paso 2 · Vídeo'}</div>
               <div class="spec-chips">
                 <span class="chip chip-amber">Vídeo · Fotogramas</span>
                 <span class="chip">Omni 1.2 Flash</span>
@@ -453,7 +457,9 @@
                 <span class="chip chip-amber">24 pts</span>
               </div>
               <div class="spec-attach">
-                En <strong>Inicio</strong> pon el keyframe del Paso 1 · Al terminar: <strong>Descargar → 720p (Tamaño original)</strong>
+                ${isScene2
+                  ? 'Reutiliza el <strong>mismo keyframe de Escena 1</strong> en <strong>Inicio</strong> (o el último fotograma del clip 1) · Descarga: <strong>720p (Tamaño original)</strong>'
+                  : 'En <strong>Inicio</strong> pon el keyframe del Paso 1 · Descarga: <strong>720p (Tamaño original)</strong>'}
               </div>
             `;
             box.appendChild(vidSpec);
@@ -461,14 +467,15 @@
             const bVid = document.createElement('button');
             bVid.type = 'button';
             bVid.className = 'btn btn-full';
-            bVid.textContent = '📋 2. Copiar prompt Vídeo (24 pts)';
+            bVid.textContent = isScene2 ? '📋 1. Copiar prompt Vídeo Escena 2 (24 pts)' : '📋 2. Copiar prompt Vídeo (24 pts)';
             bVid.onclick = () => copyText(sc.videoPrompt, false);
             box.appendChild(bVid);
 
             const upLabel = document.createElement('label');
             upLabel.className = `btn btn-full upload-label ${sc.uploaded ? '' : 'btn-primary'}`;
             const span = document.createElement('span');
-            span.textContent = sc.uploaded ? `↻ Reemplazar ${sc.id}.mp4` : `⬆️ 3. Subir ${sc.id}.mp4`;
+            const upNum = isScene2 ? '2' : '3';
+            span.textContent = sc.uploaded ? `↻ Reemplazar ${sc.id}.mp4` : `⬆️ ${upNum}. Subir ${sc.id}.mp4`;
             const input = document.createElement('input');
             input.type = 'file';
             input.accept = 'video/mp4,video/*';
@@ -480,7 +487,9 @@
 
             const prev = document.createElement('details');
             prev.className = 'prompt-preview';
-            prev.innerHTML = `<summary>Ver prompts completos</summary><p><strong>Keyframe:</strong> ${escapeHtml(sc.keyframePrompt)}<br/><br/><strong>Vídeo:</strong> ${escapeHtml(sc.videoPrompt)}</p>`;
+            prev.innerHTML = isScene2
+              ? `<summary>Ver prompt completo</summary><p><strong>Vídeo:</strong> ${escapeHtml(sc.videoPrompt)}</p>`
+              : `<summary>Ver prompts completos</summary><p><strong>Keyframe:</strong> ${escapeHtml(sc.keyframePrompt)}<br/><br/><strong>Vídeo:</strong> ${escapeHtml(sc.videoPrompt)}</p>`;
             box.appendChild(prev);
 
             card.appendChild(box);
