@@ -410,8 +410,8 @@
       }
       const w1Locs = bank.locations.filter((l) => l.wave === 1);
       const w2Locs = bank.locations.filter((l) => l.wave === 2);
-      const w1Count = w1Locs.reduce((n, l) => n + (l.askUploaded ? 1 : 0) + (l.explainUploaded ? 1 : 0), 0);
-      const w2Count = w2Locs.reduce((n, l) => n + (l.askUploaded ? 1 : 0) + (l.explainUploaded ? 1 : 0), 0);
+      const w1Count = w1Locs.filter((l) => l.uploaded).length;
+      const w2Count = w2Locs.filter((l) => l.uploaded).length;
       const shownLocs = activeWave === 1 ? w1Locs : w2Locs;
       const shownCount = activeWave === 1 ? w1Count : w2Count;
       const pct = Math.min(100, Math.round((shownCount / 12) * 100));
@@ -421,13 +421,13 @@
           <div class="ep-head" style="margin-bottom:4px;">
             <div>
               <div class="ep-word">Banco 2D Automático</div>
-              <div class="ep-sub">${bank.uploadedClips} clips subidos · ${bank.completeLocations} escenarios activos</div>
+              <div class="ep-sub">${bank.uploadedClips} / ${bank.totalClips} escenarios activos</div>
             </div>
             <span class="pill ${shownCount >= 12 ? 'pill-done' : 'pill-needs'}">Oleada ${activeWave}: ${shownCount}/12</span>
           </div>
           <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
           <div class="hint">
-            1 keyframe (0 pts) + 2 clips de 8 s (48 pts) por escenario. Al completar la Oleada 1 (288 pts), GitHub Actions genera y te manda 5 Reels cada lunes a Telegram <strong>sin volver a abrir Flow</strong>. El día 26 de cada mes te aviso por Telegram para añadir otros 12 clips.
+            <strong>1 clip de 8 s = 1 escenario completo</strong> (24 pts × 12 = 288 pts gratis). GitHub Actions monta Reels de ~32 s con gancho + voces fijas + <em>«Follow for daily Russian tips»</em> y te los manda a Telegram. El día 26 te aviso para añadir la Oleada 2 (+12 escenarios).
           </div>
         </div>
         <div class="wave-bar">
@@ -448,10 +448,10 @@
               <div class="ep-word">${escapeHtml(loc.emoji)} ${escapeHtml(loc.title)}</div>
               <div class="ep-id">${escapeHtml(loc.id)}</div>
             </div>
-            <span class="pill ${loc.complete ? 'pill-done' : 'pill-needs'}">${loc.complete ? '2/2 Listo ✓' : `${(loc.askUploaded ? 1 : 0) + (loc.explainUploaded ? 1 : 0)}/2`}</span>
+            <span class="pill ${loc.uploaded ? 'pill-done' : 'pill-needs'}">${loc.uploaded ? 'Listo ✓' : 'Pendiente'}</span>
           </div>
           <div class="spec-box">
-            <div class="spec-title">Paso 1 · Keyframe único del escenario</div>
+            <div class="spec-title">Paso 1 · Keyframe</div>
             <div class="spec-chips">
               <span class="chip chip-amber">Imagen</span>
               <span class="chip">Nano Banana 2.1</span>
@@ -471,72 +471,60 @@
         bKey.onclick = () => copyText(loc.keyframePrompt, true);
         card.appendChild(bKey);
 
-        const roles = [
-          {
-            id: 'ask',
-            title: 'Clip A · Pregunta (ask.mp4)',
-            prompt: loc.askPrompt,
-            uploaded: loc.askUploaded,
-            hint: 'Pon el keyframe del Paso 1 en <strong>Inicio</strong> · Descarga <strong>720p (Tamaño original)</strong>',
-          },
-          {
-            id: 'explain',
-            title: 'Clip B · Explicación (explain.mp4)',
-            prompt: loc.explainPrompt,
-            uploaded: loc.explainUploaded,
-            hint: 'Sin salir de <strong>Vídeo · Fotogramas</strong>, reutiliza el <strong>mismo keyframe en Inicio</strong>',
-          },
-        ];
-
-        for (const r of roles) {
-          const box = document.createElement('div');
-          box.className = 'scene';
-          box.innerHTML = `
-            <div class="scene-head">
-              <span>${r.title}</span>
-              <span class="${r.uploaded ? 'scene-ok' : ''}">${r.uploaded ? '✓ Subido' : 'Pendiente'}</span>
+        const box = document.createElement('div');
+        box.className = 'scene';
+        box.innerHTML = `
+          <div class="spec-box">
+            <div class="spec-title">Paso 2 · Vídeo (8 s)</div>
+            <div class="spec-chips">
+              <span class="chip chip-amber">Vídeo · Fotogramas</span>
+              <span class="chip">Omni 1.2 Flash</span>
+              <span class="chip">9:16</span>
+              <span class="chip">720p</span>
+              <span class="chip">8 s</span>
+              <span class="chip">x1</span>
+              <span class="chip chip-amber">24 pts</span>
             </div>
-            <div class="spec-box">
-              <div class="spec-chips">
-                <span class="chip chip-amber">Vídeo · Fotogramas</span>
-                <span class="chip">Omni 1.2 Flash</span>
-                <span class="chip">9:16</span>
-                <span class="chip">720p</span>
-                <span class="chip">8 s</span>
-                <span class="chip">x1</span>
-                <span class="chip chip-amber">24 pts</span>
-              </div>
-              <div class="spec-attach">${r.hint}</div>
-            </div>
-          `;
+            <div class="spec-attach">Pon el keyframe del Paso 1 en <strong>Inicio</strong> · Descarga <strong>720p (Tamaño original)</strong></div>
+          </div>
+        `;
 
-          const bVid = document.createElement('button');
-          bVid.type = 'button';
-          bVid.className = 'btn btn-full';
-          bVid.textContent = `📋 Copiar prompt ${r.id === 'ask' ? 'Clip A (24 pts)' : 'Clip B (24 pts)'}`;
-          bVid.onclick = () => copyText(r.prompt, false);
-          box.appendChild(bVid);
+        const bVid = document.createElement('button');
+        bVid.type = 'button';
+        bVid.className = 'btn btn-full';
+        bVid.textContent = '📋 2. Copiar prompt Vídeo (24 pts)';
+        bVid.onclick = () => copyText(loc.videoPrompt, false);
+        box.appendChild(bVid);
 
-          const upLabel = document.createElement('label');
-          upLabel.className = `btn btn-full upload-label ${r.uploaded ? '' : 'btn-primary'}`;
-          const span = document.createElement('span');
-          span.textContent = r.uploaded ? `↻ Reemplazar ${r.id}.mp4` : `⬆️ Subir ${r.id}.mp4`;
-          const input = document.createElement('input');
-          input.type = 'file';
-          input.accept = 'video/mp4,video/*';
-          input.onchange = () => {
-            if (input.files && input.files[0]) uploadBankClip(loc.id, r.id, input.files[0], span);
-          };
-          upLabel.append(span, input);
-          box.appendChild(upLabel);
+        const upLabel = document.createElement('label');
+        upLabel.className = `btn btn-full upload-label ${loc.uploaded ? '' : 'btn-primary'}`;
+        const span = document.createElement('span');
+        span.textContent = loc.uploaded ? '↻ Reemplazar clip.mp4' : '⬆️ 3. Subir clip.mp4';
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'video/mp4,video/*';
+        input.onchange = () => {
+          if (input.files && input.files[0]) uploadBankClip(loc.id, 'clip', input.files[0], span);
+        };
+        upLabel.append(span, input);
+        box.appendChild(upLabel);
 
-          card.appendChild(box);
+        if (loc.uploaded && loc.previewUrl) {
+          const viewBtn = document.createElement('a');
+          viewBtn.className = 'btn btn-full';
+          viewBtn.href = loc.previewUrl;
+          viewBtn.target = '_blank';
+          viewBtn.rel = 'noopener';
+          viewBtn.textContent = '▶ Ver clip subido';
+          box.appendChild(viewBtn);
         }
+
+        card.appendChild(box);
 
         const prev = document.createElement('details');
         prev.className = 'prompt-preview';
         prev.style.marginTop = '10px';
-        prev.innerHTML = `<summary>Ver prompts del escenario</summary><p><strong>Keyframe:</strong> ${escapeHtml(loc.keyframePrompt)}<br/><br/><strong>Clip A (ask):</strong> ${escapeHtml(loc.askPrompt)}<br/><br/><strong>Clip B (explain):</strong> ${escapeHtml(loc.explainPrompt)}</p>`;
+        prev.innerHTML = `<summary>Ver prompts del escenario</summary><p><strong>Keyframe:</strong> ${escapeHtml(loc.keyframePrompt)}<br/><br/><strong>Vídeo:</strong> ${escapeHtml(loc.videoPrompt)}</p>`;
         card.appendChild(prev);
 
         app.appendChild(card);
