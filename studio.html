@@ -17,7 +17,6 @@
       --amber: #f5b963;
       --sky: #38bdf8;
       --green: #34d399;
-      --danger: #f87171;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -25,7 +24,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: max(16px, env(safe-area-inset-top)) 16px max(36px, env(safe-area-inset-bottom));
+      padding: max(16px, env(safe-area-inset-top)) 16px max(40px, env(safe-area-inset-bottom));
       max-width: 560px;
       margin-inline: auto;
     }
@@ -34,12 +33,36 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
     .brand { display: flex; flex-direction: column; gap: 2px; }
     .brand h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
     .brand span { font-size: 12px; color: var(--muted); }
     .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: var(--card);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--sky);
+      color: #0f172a;
+    }
     button, .btn {
       appearance: none;
       border: 1px solid var(--border);
@@ -55,7 +78,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.08s ease, opacity 0.15s ease;
+      transition: transform 0.08s ease;
     }
     button:active, .btn:active { transform: scale(0.98); }
     .btn-primary { background: var(--sky); color: #0f172a; border-color: transparent; }
@@ -74,9 +97,9 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
-    .ep-word { font-size: 22px; font-weight: 900; letter-spacing: -0.4px; }
+    .ep-word { font-size: 20px; font-weight: 900; letter-spacing: -0.3px; }
     .ep-sub { font-size: 13px; color: var(--sky); font-weight: 600; margin-top: 2px; }
     .ep-id { font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; margin-top: 2px; }
     .pill {
@@ -91,6 +114,37 @@
     .pill-needs { background: rgba(245, 185, 99, 0.16); color: var(--amber); }
     .pill-building { background: rgba(56, 189, 248, 0.16); color: var(--sky); }
     .pill-done { background: rgba(52, 211, 153, 0.16); color: var(--green); }
+    .progress-wrap {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--sky), var(--amber));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .wave-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .wave-btn {
+      flex: 1;
+      padding: 9px 10px;
+      font-size: 12px;
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--muted);
+    }
+    .wave-btn.active {
+      background: rgba(245, 185, 99, 0.18);
+      color: var(--amber);
+      border-color: rgba(245, 185, 99, 0.45);
+    }
     .scene {
       background: rgba(15, 23, 42, 0.55);
       border: 1px solid var(--border);
@@ -128,11 +182,7 @@
       letter-spacing: 0.5px;
       color: var(--amber);
     }
-    .spec-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
+    .spec-chips { display: flex; flex-wrap: wrap; gap: 5px; }
     .chip {
       font-size: 11px;
       font-weight: 700;
@@ -147,22 +197,10 @@
       color: #fef3c7;
       border-color: rgba(245, 185, 99, 0.3);
     }
-    .spec-attach {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.35;
-    }
+    .spec-attach { font-size: 12px; color: var(--muted); line-height: 1.35; }
     .spec-attach strong { color: var(--text); }
-    details.prompt-preview {
-      font-size: 11px;
-      color: var(--muted);
-    }
-    details.prompt-preview summary {
-      cursor: pointer;
-      user-select: none;
-      color: var(--muted);
-      font-weight: 600;
-    }
+    details.prompt-preview { font-size: 11px; color: var(--muted); }
+    details.prompt-preview summary { cursor: pointer; user-select: none; font-weight: 600; }
     details.prompt-preview p {
       margin: 6px 0 0;
       padding: 8px;
@@ -172,17 +210,8 @@
       color: #cbd5e1;
       word-break: break-word;
     }
-    .upload-label {
-      position: relative;
-      overflow: hidden;
-      width: 100%;
-    }
-    .upload-label input[type="file"] {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      cursor: pointer;
-    }
+    .upload-label { position: relative; overflow: hidden; width: 100%; }
+    .upload-label input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
     .toast {
       position: fixed;
       left: 50%;
@@ -204,11 +233,7 @@
       text-align: center;
     }
     .toast.show { opacity: 1; }
-    .auth-box {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .auth-box { display: flex; flex-direction: column; gap: 10px; }
     .auth-box input {
       width: 100%;
       padding: 12px 14px;
@@ -225,17 +250,22 @@
   <header>
     <div class="brand">
       <h1>Easy Russian Lab</h1>
-      <span>Studio Móvil · Flow → Telegram</span>
+      <span>Studio Móvil · Banco 2D & Flow</span>
     </div>
     <div class="row">
-      <a id="flowBtn" class="btn btn-amber" target="_blank" rel="noopener"
+      <a class="btn btn-amber" target="_blank" rel="noopener"
          href="https://flow.google.com/project/cdd11960-b7b3-4689-a208-3c4bb879d6b0">Flow ↗</a>
       <button id="refreshBtn" class="btn-ghost" type="button">↻</button>
     </div>
   </header>
 
+  <nav class="tabs" id="navTabs" style="display:none;">
+    <button id="tabBank" class="tab-btn active" type="button">🎬 Banco 2D</button>
+    <button id="tabCustom" class="tab-btn" type="button">✨ A medida</button>
+  </nav>
+
   <main id="app">
-    <div class="card hint">Cargando episodios…</div>
+    <div class="card hint">Cargando Studio Móvil…</div>
   </main>
 
   <div id="toast" class="toast"></div>
@@ -244,6 +274,11 @@
     const API_BASE = 'https://qjdmmjswmbaqujdepyph.supabase.co/functions/v1/erl-social-studio-bridge';
     const FLOW_URL = 'https://flow.google.com/project/cdd11960-b7b3-4689-a208-3c4bb879d6b0';
     const STORAGE_KEY = 'erl_studio_token_v1';
+
+    let activeTab = 'bank';
+    let activeWave = 1;
+    let cachedBank = null;
+    let cachedEpisodes = null;
 
     function getToken() {
       const hash = window.location.hash || '';
@@ -262,13 +297,17 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(window.__t);
-      window.__t = setTimeout(() => el.classList.remove('show'), 2600);
+      window.__t = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
     async function copyText(text, openFlow) {
       try {
         await navigator.clipboard.writeText(text);
-        showToast(openFlow ? '✓ Prompt copiado · Abriendo Flow…' : '✓ Prompt copiado al portapapeles');
+        showToast(openFlow ? '✓ Prompt copiado · Abriendo Flow…' : '✓ Prompt copiado');
       } catch {
         const ta = document.createElement('textarea');
         ta.value = text;
@@ -278,17 +317,16 @@
         ta.remove();
         showToast('✓ Prompt copiado');
       }
-      if (openFlow) {
-        setTimeout(() => window.open(FLOW_URL, '_blank', 'noopener'), 150);
-      }
+      if (openFlow) setTimeout(() => window.open(FLOW_URL, '_blank', 'noopener'), 150);
     }
 
     function renderAuth(errorMsg) {
+      document.getElementById('navTabs').style.display = 'none';
       const app = document.getElementById('app');
       app.innerHTML = `
         <div class="card auth-box">
           <strong>Conectar Studio Móvil</strong>
-          <div class="hint">${errorMsg || 'Abre este enlace desde el botón «📱 Abrir Studio Móvil» en tu bot de Telegram, o pega aquí tu clave de Studio.'}</div>
+          <div class="hint">${errorMsg || 'Abre este enlace desde el botón «📱 Abrir Studio Móvil» en Telegram, o pega tu clave privada.'}</div>
           <input id="tokInput" type="password" placeholder="Clave privada de Studio…" autocomplete="off" />
           <button id="saveTok" class="btn btn-primary btn-full" type="button">Guardar y entrar</button>
         </div>
@@ -297,19 +335,47 @@
         const val = document.getElementById('tokInput').value.trim();
         if (!val) return;
         localStorage.setItem(STORAGE_KEY, val);
-        loadEpisodes();
+        loadAll();
       };
     }
 
-    async function uploadClip(episodeId, sceneId, file, btnEl) {
+    async function uploadBankClip(locationId, roleId, file, spanEl) {
       const token = getToken();
       if (!file) return;
-      if (file.size > 25 * 1024 * 1024) {
-        showToast('❌ El vídeo pesa más de 25 MB');
-        return;
+      if (file.size > 25 * 1024 * 1024) return showToast('❌ Pesa más de 25 MB');
+      const orig = spanEl.textContent;
+      spanEl.textContent = `⏳ Subiendo ${(file.size / 1048576).toFixed(1)} MB…`;
+      try {
+        const res = await fetch(`${API_BASE}/upload-bank-clip`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'video/mp4',
+            'X-Location-Id': locationId,
+            'X-Role-Id': roleId,
+          },
+          body: file,
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        showToast(
+          data.locationComplete
+            ? `🎉 ¡${locationId} completo! (${data.totalUploaded} clips en banco)`
+            : `✓ ${locationId}/${roleId}.mp4 subido`,
+        );
+        await loadAll();
+      } catch (err) {
+        showToast(`❌ Error: ${err.message}`);
+        spanEl.textContent = orig;
       }
-      const orig = btnEl.textContent;
-      btnEl.textContent = `⏳ Subiendo ${(file.size / 1048576).toFixed(1)} MB…`;
+    }
+
+    async function uploadCustomClip(episodeId, sceneId, file, spanEl) {
+      const token = getToken();
+      if (!file) return;
+      if (file.size > 25 * 1024 * 1024) return showToast('❌ Pesa más de 25 MB');
+      const orig = spanEl.textContent;
+      spanEl.textContent = `⏳ Subiendo ${(file.size / 1048576).toFixed(1)} MB…`;
       try {
         const res = await fetch(`${API_BASE}/upload-clip`, {
           method: 'POST',
@@ -325,128 +391,112 @@
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
         showToast(
           data.buildTriggered
-            ? '🚀 ¡2/2 escenas subidas! Montando vídeo → te llegará por Telegram'
+            ? '🚀 ¡2/2 escenas subidas! Te llegará el vídeo a Telegram en ~1 min'
             : `✓ ${sceneId}.mp4 subido`,
         );
-        await loadEpisodes();
+        await loadAll();
       } catch (err) {
         showToast(`❌ Error: ${err.message}`);
-        btnEl.textContent = orig;
+        spanEl.textContent = orig;
       }
     }
 
-    async function triggerBuild(episodeId) {
-      const token = getToken();
-      showToast('⚙️ Lanzando montaje en la nube…');
-      const res = await fetch(`${API_BASE}/trigger-build`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ episodeId }),
-      });
-      if (res.ok) {
-        showToast('🚀 Montando… te llegará el vídeo por Telegram en ~1 min');
-      } else {
-        showToast('❌ No se pudo lanzar el montaje');
-      }
-    }
-
-    function pillHtml(status) {
-      if (status === 'queued') return '<span class="pill pill-done">Encolado ✓</span>';
-      if (status === 'awaiting_approval') return '<span class="pill pill-building">Listo en Telegram</span>';
-      if (status === 'building') return '<span class="pill pill-building">Montando…</span>';
-      return '<span class="pill pill-needs">Faltan clips</span>';
-    }
-
-    function escapeHtml(s) {
-      return String(s || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-    }
-
-    async function loadEpisodes() {
-      const token = getToken();
-      if (!token) return renderAuth();
+    function renderBank() {
       const app = document.getElementById('app');
-      try {
-        const res = await fetch(`${API_BASE}/episodes`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (res.status === 401) {
-          localStorage.removeItem(STORAGE_KEY);
-          return renderAuth('Clave no válida o caducada. Ábrelo desde Telegram (/studio).');
-        }
-        const data = await res.json();
-        const eps = (data.episodes || []).filter((e) => e.status !== 'queued');
-        const queuedCount = (data.episodes || []).filter((e) => e.status === 'queued').length;
+      const bank = cachedBank;
+      if (!bank) {
+        app.innerHTML = '<div class="card hint">Cargando banco de escenas…</div>';
+        return;
+      }
+      const w1Locs = bank.locations.filter((l) => l.wave === 1);
+      const w2Locs = bank.locations.filter((l) => l.wave === 2);
+      const w1Count = w1Locs.reduce((n, l) => n + (l.askUploaded ? 1 : 0) + (l.explainUploaded ? 1 : 0), 0);
+      const w2Count = w2Locs.reduce((n, l) => n + (l.askUploaded ? 1 : 0) + (l.explainUploaded ? 1 : 0), 0);
+      const shownLocs = activeWave === 1 ? w1Locs : w2Locs;
+      const shownCount = activeWave === 1 ? w1Count : w2Count;
+      const pct = Math.min(100, Math.round((shownCount / 12) * 100));
 
-        if (eps.length === 0) {
-          app.innerHTML = `
-            <div class="card">
-              <strong>¡Todo al día! 🎉</strong>
-              <p class="hint">Tienes ${queuedCount} episodio(s) ya encolados en producción. Escribe <code>/lote</code> en Telegram si quieres planificar 5 nuevos ahora mismo.</p>
+      app.innerHTML = `
+        <div class="card">
+          <div class="ep-head" style="margin-bottom:4px;">
+            <div>
+              <div class="ep-word">Banco 2D Automático</div>
+              <div class="ep-sub">${bank.uploadedClips} clips subidos · ${bank.completeLocations} escenarios activos</div>
             </div>
-          `;
-          return;
-        }
+            <span class="pill ${shownCount >= 12 ? 'pill-done' : 'pill-needs'}">Oleada ${activeWave}: ${shownCount}/12</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="hint">
+            1 keyframe (0 pts) + 2 clips de 8 s (48 pts) por escenario. Al completar la Oleada 1 (288 pts), GitHub Actions genera y te manda 5 Reels cada lunes a Telegram <strong>sin volver a abrir Flow</strong>. El día 26 de cada mes te aviso por Telegram para añadir otros 12 clips.
+          </div>
+        </div>
+        <div class="wave-bar">
+          <button id="w1Btn" class="wave-btn ${activeWave === 1 ? 'active' : ''}" type="button">Oleada 1 (${w1Count}/12)</button>
+          <button id="w2Btn" class="wave-btn ${activeWave === 2 ? 'active' : ''}" type="button">Oleada 2 · Próximo mes (${w2Count}/12)</button>
+        </div>
+      `;
 
-        app.innerHTML = '';
-        for (const ep of eps) {
-          const card = document.createElement('div');
-          card.className = 'card';
-          card.innerHTML = `
-            <div class="ep-head">
-              <div>
-                <div class="ep-word">${escapeHtml(ep.russianWord)}</div>
-                <div class="ep-sub">${escapeHtml(ep.phonetic)} · ${escapeHtml(ep.pronunciationNote)}</div>
-                <div class="ep-id">${escapeHtml(ep.id)}</div>
-              </div>
-              ${pillHtml(ep.status)}
+      document.getElementById('w1Btn').onclick = () => { activeWave = 1; renderBank(); };
+      document.getElementById('w2Btn').onclick = () => { activeWave = 2; renderBank(); };
+
+      for (const loc of shownLocs) {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="ep-head">
+            <div>
+              <div class="ep-word">${escapeHtml(loc.emoji)} ${escapeHtml(loc.title)}</div>
+              <div class="ep-id">${escapeHtml(loc.id)}</div>
             </div>
-          `;
+            <span class="pill ${loc.complete ? 'pill-done' : 'pill-needs'}">${loc.complete ? '2/2 Listo ✓' : `${(loc.askUploaded ? 1 : 0) + (loc.explainUploaded ? 1 : 0)}/2`}</span>
+          </div>
+          <div class="spec-box">
+            <div class="spec-title">Paso 1 · Keyframe único del escenario</div>
+            <div class="spec-chips">
+              <span class="chip chip-amber">Imagen</span>
+              <span class="chip">Nano Banana 2.1</span>
+              <span class="chip">9:16</span>
+              <span class="chip">x1</span>
+              <span class="chip chip-amber">0 pts</span>
+            </div>
+            <div class="spec-attach">Adjuntar: <strong>Maple</strong> + <strong>Mishka</strong> + <strong>companion-family.png</strong></div>
+          </div>
+        `;
 
-          (ep.scenes || []).forEach((sc, idx) => {
-            const isScene2 = idx > 0;
-            const box = document.createElement('div');
-            box.className = 'scene';
-            box.innerHTML = `
-              <div class="scene-head">
-                <span>${escapeHtml(sc.id)} · ${isScene2 ? 'Continuidad (mismo keyframe)' : 'Arranque'}</span>
-                <span class="${sc.uploaded ? 'scene-ok' : ''}">${sc.uploaded ? '✓ Subido' : 'Pendiente'}</span>
-              </div>
-              ${isScene2 ? '' : `
-              <div class="spec-box">
-                <div class="spec-title">Config Paso 1 · Keyframe único del episodio</div>
-                <div class="spec-chips">
-                  <span class="chip chip-amber">Imagen</span>
-                  <span class="chip">Nano Banana 2.1</span>
-                  <span class="chip">9:16</span>
-                  <span class="chip">x1</span>
-                  <span class="chip chip-amber">0 pts</span>
-                </div>
-                <div class="spec-attach">
-                  Adjuntar: <strong>Maple</strong> + <strong>Mishka</strong> + <strong>companion-family.png</strong>
-                </div>
-              </div>
-              `}
-            `;
+        const bKey = document.createElement('button');
+        bKey.type = 'button';
+        bKey.className = 'btn btn-full';
+        bKey.style.marginTop = '8px';
+        bKey.textContent = '📋 1. Copiar Keyframe (0 pts) y abrir Flow';
+        bKey.onclick = () => copyText(loc.keyframePrompt, true);
+        card.appendChild(bKey);
 
-            if (!isScene2) {
-              const bKey = document.createElement('button');
-              bKey.type = 'button';
-              bKey.className = 'btn btn-full';
-              bKey.textContent = '📋 1. Copiar Keyframe (0 pts) y abrir Flow';
-              bKey.onclick = () => copyText(sc.keyframePrompt, true);
-              box.appendChild(bKey);
-            }
+        const roles = [
+          {
+            id: 'ask',
+            title: 'Clip A · Pregunta (ask.mp4)',
+            prompt: loc.askPrompt,
+            uploaded: loc.askUploaded,
+            hint: 'Pon el keyframe del Paso 1 en <strong>Inicio</strong> · Descarga <strong>720p (Tamaño original)</strong>',
+          },
+          {
+            id: 'explain',
+            title: 'Clip B · Explicación (explain.mp4)',
+            prompt: loc.explainPrompt,
+            uploaded: loc.explainUploaded,
+            hint: 'Sin salir de <strong>Vídeo · Fotogramas</strong>, reutiliza el <strong>mismo keyframe en Inicio</strong>',
+          },
+        ];
 
-            const vidSpec = document.createElement('div');
-            vidSpec.className = 'spec-box';
-            vidSpec.innerHTML = `
-              <div class="spec-title">${isScene2 ? 'Config Paso 1 · Vídeo (sin cambiar de modo)' : 'Config Paso 2 · Vídeo'}</div>
+        for (const r of roles) {
+          const box = document.createElement('div');
+          box.className = 'scene';
+          box.innerHTML = `
+            <div class="scene-head">
+              <span>${r.title}</span>
+              <span class="${r.uploaded ? 'scene-ok' : ''}">${r.uploaded ? '✓ Subido' : 'Pendiente'}</span>
+            </div>
+            <div class="spec-box">
               <div class="spec-chips">
                 <span class="chip chip-amber">Vídeo · Fotogramas</span>
                 <span class="chip">Omni 1.2 Flash</span>
@@ -456,64 +506,153 @@
                 <span class="chip">x1</span>
                 <span class="chip chip-amber">24 pts</span>
               </div>
-              <div class="spec-attach">
-                ${isScene2
-                  ? 'Reutiliza el <strong>mismo keyframe de Escena 1</strong> en <strong>Inicio</strong> (o el último fotograma del clip 1) · Descarga: <strong>720p (Tamaño original)</strong>'
-                  : 'En <strong>Inicio</strong> pon el keyframe del Paso 1 · Descarga: <strong>720p (Tamaño original)</strong>'}
-              </div>
-            `;
-            box.appendChild(vidSpec);
+              <div class="spec-attach">${r.hint}</div>
+            </div>
+          `;
 
-            const bVid = document.createElement('button');
-            bVid.type = 'button';
-            bVid.className = 'btn btn-full';
-            bVid.textContent = isScene2 ? '📋 1. Copiar prompt Vídeo Escena 2 (24 pts)' : '📋 2. Copiar prompt Vídeo (24 pts)';
-            bVid.onclick = () => copyText(sc.videoPrompt, false);
-            box.appendChild(bVid);
+          const bVid = document.createElement('button');
+          bVid.type = 'button';
+          bVid.className = 'btn btn-full';
+          bVid.textContent = `📋 Copiar prompt ${r.id === 'ask' ? 'Clip A (24 pts)' : 'Clip B (24 pts)'}`;
+          bVid.onclick = () => copyText(r.prompt, false);
+          box.appendChild(bVid);
 
-            const upLabel = document.createElement('label');
-            upLabel.className = `btn btn-full upload-label ${sc.uploaded ? '' : 'btn-primary'}`;
-            const span = document.createElement('span');
-            const upNum = isScene2 ? '2' : '3';
-            span.textContent = sc.uploaded ? `↻ Reemplazar ${sc.id}.mp4` : `⬆️ ${upNum}. Subir ${sc.id}.mp4`;
-            const input = document.createElement('input');
-            input.type = 'file';
-            input.accept = 'video/mp4,video/*';
-            input.onchange = () => {
-              if (input.files && input.files[0]) uploadClip(ep.id, sc.id, input.files[0], span);
-            };
-            upLabel.append(span, input);
-            box.appendChild(upLabel);
+          const upLabel = document.createElement('label');
+          upLabel.className = `btn btn-full upload-label ${r.uploaded ? '' : 'btn-primary'}`;
+          const span = document.createElement('span');
+          span.textContent = r.uploaded ? `↻ Reemplazar ${r.id}.mp4` : `⬆️ Subir ${r.id}.mp4`;
+          const input = document.createElement('input');
+          input.type = 'file';
+          input.accept = 'video/mp4,video/*';
+          input.onchange = () => {
+            if (input.files && input.files[0]) uploadBankClip(loc.id, r.id, input.files[0], span);
+          };
+          upLabel.append(span, input);
+          box.appendChild(upLabel);
 
-            const prev = document.createElement('details');
-            prev.className = 'prompt-preview';
-            prev.innerHTML = isScene2
-              ? `<summary>Ver prompt completo</summary><p><strong>Vídeo:</strong> ${escapeHtml(sc.videoPrompt)}</p>`
-              : `<summary>Ver prompts completos</summary><p><strong>Keyframe:</strong> ${escapeHtml(sc.keyframePrompt)}<br/><br/><strong>Vídeo:</strong> ${escapeHtml(sc.videoPrompt)}</p>`;
-            box.appendChild(prev);
-
-            card.appendChild(box);
-          });
-
-          if (ep.scenes && ep.scenes.every((s) => s.uploaded)) {
-            const rebuild = document.createElement('button');
-            rebuild.type = 'button';
-            rebuild.className = 'btn btn-amber btn-full';
-            rebuild.style.marginTop = '12px';
-            rebuild.textContent = '⚙️ Relanzar montaje en la nube';
-            rebuild.onclick = () => triggerBuild(ep.id);
-            card.appendChild(rebuild);
-          }
-
-          app.appendChild(card);
+          card.appendChild(box);
         }
-      } catch (err) {
-        app.innerHTML = `<div class="card hint">Error conectando con el puente: ${escapeHtml(err.message)}</div>`;
+
+        const prev = document.createElement('details');
+        prev.className = 'prompt-preview';
+        prev.style.marginTop = '10px';
+        prev.innerHTML = `<summary>Ver prompts del escenario</summary><p><strong>Keyframe:</strong> ${escapeHtml(loc.keyframePrompt)}<br/><br/><strong>Clip A (ask):</strong> ${escapeHtml(loc.askPrompt)}<br/><br/><strong>Clip B (explain):</strong> ${escapeHtml(loc.explainPrompt)}</p>`;
+        card.appendChild(prev);
+
+        app.appendChild(card);
       }
     }
 
-    document.getElementById('refreshBtn').onclick = loadEpisodes;
-    loadEpisodes();
+    function renderCustom() {
+      const app = document.getElementById('app');
+      const data = cachedEpisodes;
+      if (!data) {
+        app.innerHTML = '<div class="card hint">Cargando episodios…</div>';
+        return;
+      }
+      const eps = (data.episodes || []).filter((e) => e.status !== 'queued');
+      const queuedCount = (data.episodes || []).filter((e) => e.status === 'queued').length;
+
+      if (eps.length === 0) {
+        app.innerHTML = `
+          <div class="card">
+            <strong>¡Todo al día! 🎉</strong>
+            <p class="hint">Tienes ${queuedCount} episodio(s) ya encolados en producción. Escribe <code>/lote</code> en Telegram para generar 5 Reels nuevos automáticamente desde tu Banco 2D.</p>
+          </div>
+        `;
+        return;
+      }
+
+      app.innerHTML = '';
+      for (const ep of eps) {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="ep-head">
+            <div>
+              <div class="ep-word">${escapeHtml(ep.russianWord)}</div>
+              <div class="ep-sub">${escapeHtml(ep.phonetic)} · ${escapeHtml(ep.pronunciationNote)}</div>
+              <div class="ep-id">${escapeHtml(ep.id)}</div>
+            </div>
+            <span class="pill ${ep.status === 'needs_clips' ? 'pill-needs' : 'pill-building'}">${escapeHtml(ep.status)}</span>
+          </div>
+        `;
+        (ep.scenes || []).forEach((sc, idx) => {
+          const isScene2 = idx > 0;
+          const box = document.createElement('div');
+          box.className = 'scene';
+          box.innerHTML = `
+            <div class="scene-head">
+              <span>${escapeHtml(sc.id)}</span>
+              <span class="${sc.uploaded ? 'scene-ok' : ''}">${sc.uploaded ? '✓ Subido' : 'Pendiente'}</span>
+            </div>
+          `;
+          if (!isScene2 && sc.keyframePrompt) {
+            const bKey = document.createElement('button');
+            bKey.type = 'button';
+            bKey.className = 'btn btn-full';
+            bKey.textContent = '📋 1. Copiar Keyframe (0 pts) y abrir Flow';
+            bKey.onclick = () => copyText(sc.keyframePrompt, true);
+            box.appendChild(bKey);
+          }
+          const bVid = document.createElement('button');
+          bVid.type = 'button';
+          bVid.className = 'btn btn-full';
+          bVid.textContent = `📋 Copiar prompt ${sc.id} (24 pts)`;
+          bVid.onclick = () => copyText(sc.videoPrompt, false);
+          box.appendChild(bVid);
+
+          const upLabel = document.createElement('label');
+          upLabel.className = `btn btn-full upload-label ${sc.uploaded ? '' : 'btn-primary'}`;
+          const span = document.createElement('span');
+          span.textContent = sc.uploaded ? `↻ Reemplazar ${sc.id}.mp4` : `⬆️ Subir ${sc.id}.mp4`;
+          const input = document.createElement('input');
+          input.type = 'file';
+          input.accept = 'video/mp4,video/*';
+          input.onchange = () => {
+            if (input.files && input.files[0]) uploadCustomClip(ep.id, sc.id, input.files[0], span);
+          };
+          upLabel.append(span, input);
+          box.appendChild(upLabel);
+          card.appendChild(box);
+        });
+        app.appendChild(card);
+      }
+    }
+
+    function render() {
+      document.getElementById('tabBank').classList.toggle('active', activeTab === 'bank');
+      document.getElementById('tabCustom').classList.toggle('active', activeTab === 'custom');
+      if (activeTab === 'bank') renderBank();
+      else renderCustom();
+    }
+
+    async function loadAll() {
+      const token = getToken();
+      if (!token) return renderAuth();
+      try {
+        const [bankRes, epRes] = await Promise.all([
+          fetch(`${API_BASE}/bank`, { headers: { Authorization: `Bearer ${token}` } }),
+          fetch(`${API_BASE}/episodes`, { headers: { Authorization: `Bearer ${token}` } }),
+        ]);
+        if (bankRes.status === 401 || epRes.status === 401) {
+          localStorage.removeItem(STORAGE_KEY);
+          return renderAuth('Clave no válida. Ábrelo desde Telegram (/studio).');
+        }
+        cachedBank = await bankRes.json();
+        cachedEpisodes = await epRes.json();
+        document.getElementById('navTabs').style.display = 'grid';
+        document.getElementById('tabBank').textContent = `🎬 Banco 2D (${cachedBank.uploadedClips || 0}/12)`;
+        render();
+      } catch (err) {
+        document.getElementById('app').innerHTML = `<div class="card hint">Error conectando: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    document.getElementById('tabBank').onclick = () => { activeTab = 'bank'; render(); };
+    document.getElementById('tabCustom').onclick = () => { activeTab = 'custom'; render(); };
+    document.getElementById('refreshBtn').onclick = loadAll;
+    loadAll();
   </script>
 </body>
 </html>
